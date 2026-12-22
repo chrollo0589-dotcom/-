@@ -1,0 +1,9 @@
+{
+  "name": "GHOST OSINT Mobile",
+  "short_name": "GHOST OSINT",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "description": "Public profile review and report organizer"
+}

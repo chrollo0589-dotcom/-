@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="GHOST OSINT Mobile - public profile review and report organizer">
+<link rel="manifest" href="manifest.webmanifest">
+<title>GHOST OSINT</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--panel2:#171717;--line:#292929;--text:#f3f3f3;--muted:#858585;--accent:#d6d6d6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 17px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.brand{font-size:22px;font-weight:850;letter-spacing:2px}.tag{font-size:10px;color:var(--muted);letter-spacing:1.4px;margin-top:4px}
+.pill{border:1px solid #333;border-radius:30px;padding:7px 10px;color:#aaa;font-size:10px}
+h2{font-size:15px;margin:0 0 13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:13px 0}
+label{display:block;color:#aaa;font-size:12px;margin-bottom:8px}
+input,select,textarea{width:100%;border:1px solid #333;background:#090909;color:#eee;border-radius:10px;padding:13px;font-size:15px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#777}
+button{border:1px solid #444;background:#e8e8e8;color:#050505;font-weight:750;border-radius:10px;padding:13px 15px;font-size:13px;cursor:pointer}
+button.secondary{background:#171717;color:#eee;border-color:#333}
+button.full{width:100%;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.muted{color:var(--muted);font-size:11px;line-height:1.7}
+.platform{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #242424;gap:10px}
+.platform:last-child{border-bottom:0}.platform strong{font-size:13px}.platform small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.status{font-size:10px;color:#aaa;border:1px solid #333;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:9px 11px}
+textarea{min-height:85px;resize:vertical}.hidden{display:none}
+.notice{border-right:2px solid #777;padding:10px 12px;background:#151515;border-radius:8px;color:#aaa;font-size:11px;line-height:1.8}
+footer{text-align:center;color:#666;font-size:10px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">GHOST OSINT</div><div class="tag">MOBILE PROFILE REVIEW</div></div><span class="pill">LOCAL MODE</span></header>
+
+<section class="card">
+<h2>بحث عن اسم مستخدم</h2>
+<label for="username">اسم المستخدم</label>
+<input id="username" placeholder="@username" autocomplete="off" maxlength="60">
+<button class="full" id="searchBtn">إنشاء روابط البحث</button>
+<p class="muted">ينشئ روابط عامة لمراجعتها يدوياً. ظهور الرابط لا يثبت وجود الحساب.</p>
+</section>
+
+<section class="card">
+<h2>المنصات</h2>
+<div id="results"><p class="muted">أدخل اسم مستخدم لعرض روابط المنصات.</p></div>
+</section>
+
+<section class="card">
+<h2>منظّم البلاغات</h2>
+<label for="platform">المنصة</label>
+<select id="platform"><option>Instagram</option><option>TikTok</option></select>
+<label for="profile" style="margin-top:12px">رابط الحساب</label>
+<input id="profile" placeholder="https://...">
+<label for="reason" style="margin-top:12px">نوع المخالفة المشتبه بها</label>
+<select id="reason">
+<option>انتحال شخصية</option><option>تحرش أو تنمّر</option><option>احتيال أو انتحال مالي</option><option>تهديد</option><option>محتوى مخالف آخر</option>
+</select>
+<label for="notes" style="margin-top:12px">وصف واقعي مختصر</label>
+<textarea id="notes" placeholder="اكتب ما شاهدته مباشرة، دون تخمين..."></textarea>
+<div class="grid" style="margin-top:10px">
+<button id="saveReport">حفظ المسودة</button>
+<button class="secondary" id="copyReport">نسخ نص البلاغ</button>
+</div>
+<p class="muted">المسودات تُحفظ على هذا الجهاز فقط. أرسل البلاغ بنفسك عبر المنصة، ولا تستخدم البلاغات الكاذبة أو المتكررة.</p>
+</section>
+
+<section class="card">
+<h2>المسودات المحفوظة</h2>
+<div id="saved"><p class="muted">لا توجد مسودات بعد.</p></div>
+</section>
+
+<div class="notice">GHOST OSINT لا يرسل بلاغات تلقائياً ولا يحاول إسقاط الحسابات. استخدمه لتوثيق المخالفات الحقيقية والإبلاغ عنها عبر القنوات الرسمية.</div>
+<footer>GHOST OSINT · BLACK EDITION · v1.0</footer>
+</main>
+<script>
+const platforms=[
+["Instagram",u=>`https://www.instagram.com/${u}/`],
+["TikTok",u=>`https://www.tiktok.com/@${u}`],
+["X",u=>`https://x.com/${u}`],
+["GitHub",u=>`https://github.com/${u}`],
+["Reddit",u=>`https://www.reddit.com/user/${u}/`],
+["YouTube",u=>`https://www.youtube.com/@${u}`],
+["Twitch",u=>`https://www.twitch.tv/${u}`],
+["Pinterest",u=>`https://www.pinterest.com/${u}/`],
+["Threads",u=>`https://www.threads.net/@${u}`],
+["SoundCloud",u=>`https://soundcloud.com/${u}`],
+["Medium",u=>`https://medium.com/@${u}`],
+["Behance",u=>`https://www.behance.net/${u}`],
+["Dribbble",u=>`https://dribbble.com/${u}`],
+["CodePen",u=>`https://codepen.io/${u}`],
+["GitLab",u=>`https://gitlab.com/${u}`],
+["Steam",u=>`https://steamcommunity.com/id/${u}/`],
+["Roblox",u=>`https://www.roblox.com/search/users?keyword=${encodeURIComponent(u)}`],
+["Chess.com",u=>`https://www.chess.com/member/${u}`],
+["Lichess",u=>`https://lichess.org/@/${u}`],
+["Letterboxd",u=>`https://letterboxd.com/${u}/`],
+["Flickr",u=>`https://www.flickr.com/people/${u}/`],
+["Vimeo",u=>`https://vimeo.com/${u}`],
+["Mixcloud",u=>`https://www.mixcloud.com/${u}/`],
+["Bandcamp",u=>`https://${u}.bandcamp.com/`],
+["Patreon",u=>`https://www.patreon.com/${u}`],
+["Ko-fi",u=>`https://ko-fi.com/${u}`],
+["Substack",u=>`https://${u}.substack.com/`],
+["WordPress",u=>`https://${u}.wordpress.com/`],
+["Wattpad",u=>`https://www.wattpad.com/user/${u}`],
+["DeviantArt",u=>`https://www.deviantart.com/${u}`],
+["Product Hunt",u=>`https://www.producthunt.com/@${u}`],
+["Replit",u=>`https://replit.com/@${u}`],
+["npm",u=>`https://www.npmjs.com/~${u}`],
+["PyPI",u=>`https://pypi.org/user/${u}/`],
+["Docker Hub",u=>`https://hub.docker.com/u/${u}`],
+["Hugging Face",u=>`https://huggingface.co/${u}`],
+["Kaggle",u=>`https://www.kaggle.com/${u}`],
+["Codewars",u=>`https://www.codewars.com/users/${u}`],
+["Duolingo",u=>`https://www.duolingo.com/profile/${u}`],
+["Strava",u=>`https://www.strava.com/athletes/${u}`],
+["About.me",u=>`https://about.me/${u}`],
+["Gravatar",u=>`https://gravatar.com/${u}`],
+["Keybase",u=>`https://keybase.io/${u}`],
+["Tumblr",u=>`https://${u}.tumblr.com/`],
+["Blogger",u=>`https://${u}.blogspot.com/`],
+["Newgrounds",u=>`https://${u}.newgrounds.com/`],
+["Foursquare",u=>`https://foursquare.com/${u}`],
+["Buy Me a Coffee",u=>`https://www.buymeacoffee.com/${u}`],
+["Archive of Our Own",u=>`https://archiveofourown.org/users/${u}/`],
+["HackerOne",u=>`https://hackerone.com/${u}`],
+["Bitbucket",u=>`https://bitbucket.org/${u}/`]
+];
+const $=id=>document.getElementById(id);
+let current=[];
+function clean(s){return s.trim().replace(/^@/,"")}
+$("searchBtn").addEventListener("click",()=>{
+ const u=clean($("username").value);
+ if(!u||/\s/.test(u)){alert("أدخل اسم مستخدم صحيحاً دون مسافات.");return}
+ current=platforms.map(([name,fn])=>({name,url:fn(u)}));
+ $("results").innerHTML=current.map((x,i)=>`<div class="platform"><div><strong>${x.name}</strong><small>رابط عام للمراجعة اليدوية</small></div><div class="actions"><button class="secondary" data-open="${i}">فتح</button></div></div>`).join("");
+ $("results").querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>window.open(current[+b.dataset.open].url,"_blank","noopener")));
+});
+function draft(){
+ return {platform:$("platform").value,profile:$("profile").value.trim(),reason:$("reason").value,notes:$("notes").value.trim(),created:new Date().toLocaleString()};
+}
+function reportText(r){return `المنصة: ${r.platform}\nرابط الحساب: ${r.profile}\nنوع المخالفة: ${r.reason}\nالتفاصيل: ${r.notes}\n\nأرجو مراجعة المحتوى وفق إرشادات المنصة.`}
+function getSaved(){try{return JSON.parse(localStorage.getItem("ghost_reports")||"[]")}catch{return []}}
+function renderSaved(){
+ const data=getSaved();
+ $("saved").innerHTML=data.length?data.map((r,i)=>`<div class="platform"><div><strong>${r.platform} · ${r.reason}</strong><small>${r.created}</small></div><div class="actions"><button class="secondary" data-copy="${i}">نسخ</button><button class="secondary" data-del="${i}">حذف</button></div></div>`).join(""):'<p class="muted">لا توجد مسودات بعد.</p>';
+ $("saved").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>navigator.clipboard.writeText(reportText(data[+b.dataset.copy])).then(()=>alert("تم النسخ")));
+ $("saved").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.splice(+b.dataset.del,1);localStorage.setItem("ghost_reports",JSON.stringify(data));renderSaved()});
+}
+$("saveReport").onclick=()=>{
+ const r=draft();if(!r.profile||!r.notes){alert("أضف رابط الحساب ووصفاً واقعياً للمخالفة.");return}
+ const data=getSaved();data.unshift(r);localStorage.setItem("ghost_reports",JSON.stringify(data));renderSaved();alert("حُفظت المسودة على الجهاز.");
+};
+$("copyReport").onclick=()=>{
+ const r=draft();if(!r.profile||!r.notes){alert("أضف رابط الحساب والوصف أولاً.");return}
+ navigator.clipboard.writeText(reportText(r)).then(()=>alert("تم نسخ نص البلاغ."));
+};
+renderSaved();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
